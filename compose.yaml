@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: localdemoroot
+      MYSQL_DATABASE: campus_card
+      MYSQL_USER: campus
+      MYSQL_PASSWORD: campusdemo
+    volumes:
+      - campus-data:/var/lib/mysql
+      - ./sql/campus_card.sql:/docker-entrypoint-initdb.d/01-campus-card.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8091:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  campus-data:
