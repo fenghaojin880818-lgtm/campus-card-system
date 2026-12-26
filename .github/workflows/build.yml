@@ -11,3 +11,13 @@ jobs:
           java-version: '17'
           cache: maven
       - run: mvn -B -ntp package
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build -d
+      - run: curl --fail --retry 40 --retry-delay 3 --retry-connrefused http://localhost:8091/campus-card/
+      - if: always()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v
